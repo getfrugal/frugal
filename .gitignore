@@ -5,3 +5,6 @@ coverage/
 .DS_Store
 build/
 *.mcpb
+
+# Private launch notes (drafts, test kit); never published
+launch/

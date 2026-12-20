@@ -28,6 +28,10 @@ jobs:
             exit 1
           fi
       - run: npm run pack:mcpb
+        env:
+          FRUGAL_REQUIRE_STATS: "1"
+          FRUGAL_STATS_URL: ${{ vars.FRUGAL_STATS_URL }}
+          FRUGAL_STATS_PUBLISHABLE_KEY: ${{ vars.FRUGAL_STATS_PUBLISHABLE_KEY }}
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}

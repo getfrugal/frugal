@@ -46,6 +46,7 @@ export type ToolHandler = (args: Args) => Promise<ToolResult>;
 export function createServer(
   config: Config,
   cacheDir?: string,
+  onUse?: () => void,
 ): { server: McpServer; workspace: Workspace; ledger: TokenLedger; call: (name: string, args?: Args) => Promise<ToolResult> } {
   const ledger = new TokenLedger();
   const workspace = new Workspace(config.roots, config, ledger, cacheDir);
@@ -68,18 +69,24 @@ export function createServer(
   const withProject =
     (fn: (ctx: ToolContext, args: Args, name: string) => string | Promise<string>): ToolHandler =>
     (args) =>
-      run(() => {
+      run(async () => {
         const picked = choose(args.project);
-        return typeof picked === "string" ? picked : fn(picked.ctx, args, picked.name);
+        if (typeof picked === "string") return picked;
+        const text = await fn(picked.ctx, args, picked.name);
+        if (picked.ctx.index.getStats().state !== "error") onUse?.();
+        return text;
       });
 
   const handlers: Record<string, ToolHandler> = {
     project_overview: (args) =>
-      run(() => {
+      run(async () => {
         const all = workspace.list();
         if (!args.project && all.length > 1) return ledger.record(workspaceOverview(workspace, all));
         const picked = choose(args.project);
-        return typeof picked === "string" ? picked : projectOverview(picked.ctx);
+        if (typeof picked === "string") return picked;
+        const text = await projectOverview(picked.ctx);
+        if (picked.ctx.index.getStats().state !== "error") onUse?.();
+        return text;
       }),
     search_code: withProject((ctx, a) => searchCode(ctx, String(a.query))),
     read_file: withProject((ctx, a) =>

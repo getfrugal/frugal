@@ -28,7 +28,7 @@ Measured on two real projects, a 17-file Express app and a 121-file FastAPI + Re
 | Right code in the top 3 results | 93% (28 of 30) |
 | Tokens per search result | median 771, max 1,422 |
 | Search time | under 40 ms |
-| Install size | 292 KB, nothing else to download |
+| Install size | About 300 KB, nothing else to download |
 
 Frugal's five tool descriptions also cost a few hundred tokens on each message while it's switched on. Turn it off in chats that aren't about code.
 
@@ -62,7 +62,11 @@ You only download the one file: you don't need Git, Node.js or Python. (Frugal i
 
 ## Privacy
 
-Indexing and search run entirely on your computer. Only the snippets Claude asks for, after redaction, are sent to Claude. There's no telemetry, no account and no Frugal server. The search index is cached in your local app-data folder (`%LOCALAPPDATA%\frugal\cache` on Windows, `~/.cache/frugal` elsewhere), never inside your project.
+Indexing and search run entirely on your computer. Only the snippets Claude asks for, after redaction, are sent to Claude. No account is required. Usage reporting is off by default. The search index is cached in your local app-data folder (`%LOCALAPPDATA%\frugal\cache` on Windows, `~/.cache/frugal` elsewhere), never inside your project.
+
+**Optional installation statistics.** Turn on **Share installation statistics** in the extension settings to help us measure adoption. After a project tool succeeds, Frugal sends a random installation ID and the app version to our Supabase project. Reports exclude your code, prompts, file names, paths and tool results. Frugal aims to send one successful report per version per UTC day of use. If a request fails, it can retry on later use. Frugal works offline either way.
+
+The ID stays in the Frugal app-data folder under `statistics` across updates. The database stores the first and last UTC dates seen for each ID and version. As with any network request, the provider can see network metadata such as the IP address. Turn the setting off and restart the extension to stop future reports. Clearing the `statistics` folder resets the local ID without removing historical reports. GitHub counts release downloads separately.
 
 ## FAQ
 

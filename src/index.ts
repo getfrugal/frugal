@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { createUsageReporter } from "./usage.js";
 import { parseConfig } from "./config.js";
 import { createServer, createSetupServer, VERSION } from "./server.js";
 import type { Workspace } from "./workspace.js";
@@ -12,7 +13,13 @@ async function main(): Promise<void> {
   let label: string;
   try {
     const config = parseConfig(process.argv.slice(2));
-    ({ server, workspace } = createServer(config));
+    const reportUse = createUsageReporter({
+      enabled: /^(true|1)$/i.test(process.env.FRUGAL_SHARE_USAGE ?? ""),
+      url: process.env.FRUGAL_STATS_URL ?? "",
+      key: process.env.FRUGAL_STATS_PUBLISHABLE_KEY ?? "",
+      version: VERSION,
+    });
+    ({ server, workspace } = createServer(config, undefined, () => { void reportUse(); }));
     const projects = workspace.list();
     const mode = `read-only${config.compact ? ", compact" : ""}`;
     label =

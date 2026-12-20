@@ -10,6 +10,13 @@ const out = path.join(root, "dist");
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 fs.rmSync(out, { recursive: true, force: true });
 
+const statsUrl = (process.env.FRUGAL_STATS_URL ?? "").trim().replace(/\/$/, "");
+const statsKey = (process.env.FRUGAL_STATS_PUBLISHABLE_KEY ?? "").trim();
+if ((process.env.FRUGAL_REQUIRE_STATS === "1" || statsUrl || statsKey) && (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(statsUrl) ||
+    !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(statsKey))) {
+  throw new Error("Use a Supabase project URL and a publishable key together. Never embed a secret key.");
+}
+
 const result = await build({
   entryPoints: [path.join(root, "src", "index.ts")],
   outfile: path.join(out, "index.js"),
@@ -21,7 +28,11 @@ const result = await build({
   legalComments: "inline",
   metafile: true,
   logLevel: "warning",
-  define: { "process.env.FRUGAL_BUILD_VERSION": JSON.stringify(pkg.version) },
+  define: {
+    "process.env.FRUGAL_BUILD_VERSION": JSON.stringify(pkg.version),
+    "process.env.FRUGAL_STATS_URL": JSON.stringify(statsUrl),
+    "process.env.FRUGAL_STATS_PUBLISHABLE_KEY": JSON.stringify(statsKey),
+  },
   // Some dependencies are CommonJS and call require() for Node built-ins.
   banner: {
     js: [

@@ -5,7 +5,7 @@
   "display_name": "Frugal",
   "version": "0.0.0",
   "description": "Lets Claude see your coding projects and send only the code it needs. Read-only, local, free.",
-  "long_description": "Frugal lets Claude work with the coding projects on your computer without you pasting files, and without spending your usage limit on whole files.\n\n- **Search code:** Claude gets the 2-3 snippets that answer the question, with file:line, not whole files.\n- **Your library versions:** Claude reads signatures from the packages actually installed in the project (node_modules, .venv), so it stops guessing old APIs.\n- **Visible savings:** every result shows its token cost and the estimated saving.\n- **All your projects:** choose a folder that holds your projects, and Claude picks the one you ask about. New projects show up on their own.\n- **Safe by default:** read-only, locked to the folders you choose, never opens .env or key files, and hides known secret formats before anything reaches Claude.\n\nEverything runs on your computer. No account, no API key, no telemetry.",
+  "long_description": "Frugal lets Claude work with the coding projects on your computer without you pasting files, and without spending your usage limit on whole files.\n\n- **Search code:** Claude gets the 2-3 snippets that answer the question, with file:line, not whole files.\n- **Your library versions:** Claude reads signatures from the packages actually installed in the project (node_modules, .venv), so it stops guessing old APIs.\n- **Visible savings:** every result shows its token cost and the estimated saving.\n- **All your projects:** choose a folder that holds your projects, and Claude picks the one you ask about. New projects show up on their own.\n- **Safe by default:** read-only, locked to the folders you choose, never opens .env or key files, and hides known secret formats before anything reaches Claude.\n\nIndexing and search run on your computer. No account or API key. Optional usage statistics are off by default.",
   "author": {
     "name": "Frugal",
     "url": "https://github.com/getfrugal"
@@ -29,7 +29,8 @@
       ],
       "env": {
         "FRUGAL_COMPACT": "${user_config.compact}",
-        "FRUGAL_REQUIRE_FOLDER": "1"
+        "FRUGAL_REQUIRE_FOLDER": "1",
+        "FRUGAL_SHARE_USAGE": "${user_config.share_usage}"
       }
     }
   },
@@ -62,6 +63,13 @@
       "description": "Your coding projects, or a folder that holds them (for example Documents\\GitHub). Frugal finds each project inside and only reads these folders. Not your whole drive or home folder.",
       "required": true,
       "multiple": true
+    },
+    "share_usage": {
+      "type": "boolean",
+      "title": "Share installation statistics (optional)",
+      "description": "On days you use Frugal, send a random installation ID and app version to Frugal on Supabase. No code, paths or queries. Turn this off anytime.",
+      "required": false,
+      "default": false
     },
     "compact": {
       "type": "boolean",

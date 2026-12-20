@@ -126,7 +126,7 @@ npm run build; npm run smoke
 - `node scripts/eval.mjs questions.json` scores search quality on your own question set (see the comment at the top of the script).
 - `node scripts/probe.mjs <project> <tool> '<json>'` calls any tool on any project.
 
-See [docs/SCOPE.md](docs/SCOPE.md) for the plan and [docs/RELEASING.md](docs/RELEASING.md) for publishing.
+See [docs/RELEASING.md](docs/RELEASING.md) for publishing.
 
 ## License
 

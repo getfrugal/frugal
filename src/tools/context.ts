@@ -18,6 +18,8 @@ const FENCE_LANG: Record<string, string> = {
   ".json": "json", ".md": "md", ".mdx": "md", ".yml": "yaml", ".yaml": "yaml", ".toml": "toml",
   ".css": "css", ".scss": "scss", ".html": "html", ".vue": "vue", ".svelte": "svelte",
   ".sql": "sql", ".sh": "bash", ".ps1": "powershell", ".go": "go", ".rs": "rust", ".java": "java",
+  ".kt": "kotlin", ".kts": "kotlin", ".cs": "csharp", ".c": "c", ".h": "c", ".cpp": "cpp", ".hpp": "cpp", ".cc": "cpp",
+  ".cxx": "cpp", ".hh": "cpp", ".php": "php", ".rb": "ruby", ".swift": "swift", ".dart": "dart",
 };
 
 /** Wrap text in a code fence long enough not to collide with fences inside it. */

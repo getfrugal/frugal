@@ -49,7 +49,7 @@ const TEXT_EXTENSIONS = new Set([
   ".vue", ".svelte", ".astro",
   ".sql", ".graphql", ".gql", ".prisma",
   ".sh", ".bash", ".ps1", ".bat",
-  ".go", ".rs", ".java", ".kt", ".c", ".h", ".cpp", ".hpp", ".cs", ".rb", ".php", ".swift", ".dart",
+  ".go", ".rs", ".java", ".kt", ".kts", ".c", ".h", ".cpp", ".hpp", ".cc", ".cxx", ".hh", ".cs", ".rb", ".php", ".swift", ".dart",
   ".xml",
 ]);
 

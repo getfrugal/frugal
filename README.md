@@ -28,7 +28,7 @@ Measured on two real projects, a 17-file Express app and a 121-file FastAPI + Re
 | Right code in the top 3 results | 93% (28 of 30) |
 | Tokens per search result | median 771, max 1,422 |
 | Search time | under 40 ms |
-| Install size | 291 KB, nothing else to download |
+| Install size | 292 KB, nothing else to download |
 
 Frugal's five tool descriptions also cost a few hundred tokens on each message while it's switched on. Turn it off in chats that aren't about code.
 
@@ -67,7 +67,7 @@ Indexing and search run entirely on your computer. Only the snippets Claude asks
 ## FAQ
 
 **Which languages does it work with?**
-Any. Search, reading files and the project overview work for JavaScript, TypeScript, Python, Java, C, C++, C#, Go, Rust, PHP, Ruby, Kotlin, Swift and Dart. JavaScript/TypeScript and Python get the most: search results split into functions and classes, framework detection, and `lookup_api` for your installed library versions.
+Any. Search results are split into functions and classes for JavaScript, TypeScript, Python, Java, C, C++, C#, Go, Kotlin, PHP, Rust, Ruby, Swift and Dart; other text files are searched in short sections. JavaScript/TypeScript and Python also get framework detection and `lookup_api` for your installed library versions.
 
 **Will it use up my tokens?**
 It's built to do the opposite. A search result is usually under 1,000 tokens, compared with several thousand for pasting the files. The tool descriptions add a few hundred tokens to each message while Frugal is on.

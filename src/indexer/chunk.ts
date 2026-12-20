@@ -11,7 +11,7 @@ export interface Chunk {
   text: string;
 }
 
-interface SymbolLine {
+export interface SymbolLine {
   line: number; // 0-based
   name: string;
   indent: number;
@@ -37,39 +37,103 @@ const JS_KEYWORDS = new Set(["if", "for", "while", "switch", "catch", "function"
 const PY_PATTERNS: RegExp[] = [/^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)/, /^\s*class\s+([A-Za-z_]\w*)/];
 const MD_HEADING = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
 
+// Java, C#, C, C++ and Dart share a shape: "type name(...)" for functions and methods.
+const C_FAMILY_EXTS = new Set([".java", ".cs", ".c", ".h", ".cpp", ".hpp", ".cc", ".cxx", ".hh", ".dart"]);
+const C_TYPE =
+  /^\s*(?:(?:public|private|protected|internal|static|abstract|final|sealed|partial|readonly|unsafe|new|strictfp|export|template\s*<[^>]*>)\s+)*(?:class|interface|enum(?:\s+class)?|record|struct|namespace|mixin|extension)\s+([A-Za-z_][\w.]*)/;
+const C_FUNCTION = /^\s*((?:[\w@<>\[\],.?:*&~]+\s+)+)[*&]*([A-Za-z_~][\w:~]*)\s*\(/;
+// Words that start statements, not declarations: "return foo(", "new Bar(", "else if (".
+const C_STATEMENT = new Set([
+  "return", "new", "else", "throw", "case", "goto", "using", "await", "yield", "delete", "sizeof", "typeof",
+  "if", "for", "foreach", "while", "switch", "catch", "do", "lock", "fixed", "assert", "print", "echo",
+]);
+
+function cFamilySymbol(line: string): string | undefined {
+  // Ignore a trailing comment, so "std::vector<int> v(5);  // note" still counts as a statement.
+  const trimmed = line.replace(/\s*\/\/.*$/, "").replace(/\s*\/\*.*\*\/\s*$/, "").trim();
+  // A call, or a declaration without a body; C# "Name(...) => expr;" members do have one.
+  if (trimmed.endsWith(";") && !/\)\s*=>/.test(trimmed)) return undefined;
+  const type = C_TYPE.exec(line);
+  if (type) return type[1];
+  const m = C_FUNCTION.exec(line);
+  if (!m) return undefined;
+  const firstWord = m[1].trim().split(/\s+/)[0].replace(/^@\w+$/, "");
+  if (C_STATEMENT.has(firstWord) || C_STATEMENT.has(m[2])) return undefined;
+  if (line.slice(0, line.indexOf("(")).includes("=")) return undefined; // "x = foo(" is a call
+  return m[2];
+}
+
+const KT_MODS =
+  String.raw`(?:(?:public|private|protected|internal|open|abstract|override|suspend|inline|operator|infix|tailrec|external|data|sealed|enum|annotation|inner|value|companion|const|lateinit|actual|expect)\s+)*`;
+
+/** Line patterns whose first group is the declared name, by file extension. */
+const PATTERNS: Record<string, RegExp[]> = {
+  ".go": [/^func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)/, /^type\s+([A-Za-z_]\w*)\s+(?:struct|interface)\b/],
+  ".php": [
+    /^\s*(?:(?:abstract|final|readonly)\s+)*(?:class|interface|trait|enum)\s+([A-Za-z_]\w*)/,
+    /^\s*(?:(?:public|private|protected|static|abstract|final)\s+)*function\s+&?\s*([A-Za-z_]\w*)/,
+  ],
+  ".kt": [
+    new RegExp(String.raw`^\s*${KT_MODS}(?:class|interface|object)\s+([A-Za-z_]\w*)`),
+    new RegExp(String.raw`^\s*${KT_MODS}fun\s+(?:<[^>]*>\s*)?(?:[\w.<>?]+\.)?([A-Za-z_]\w*)\s*\(`),
+  ],
+  ".rs": [
+    /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:(?:async|const|unsafe|extern\s+"[^"]*")\s+)*fn\s+([A-Za-z_]\w*)/,
+    /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait|union|mod)\s+([A-Za-z_]\w*)/,
+    /^\s*impl(?:<[^>]*>)?\s+(?:[\w:<>]+\s+for\s+)?([A-Za-z_][\w:]*)/,
+  ],
+  ".rb": [/^\s*def\s+(?:self\.)?([A-Za-z_]\w*[?!=]?)/, /^\s*(?:class|module)\s+([A-Z][\w:]*)/],
+  ".swift": [
+    /^\s*(?:(?:public|private|fileprivate|internal|open|final|static|class|override|mutating|@\w+)\s+)*func\s+([A-Za-z_]\w*)/,
+    /^\s*(?:(?:public|private|fileprivate|internal|open|final)\s+)*(?:class|struct|enum|protocol|extension|actor)\s+([A-Za-z_][\w.]*)/,
+  ],
+};
+PATTERNS[".kts"] = PATTERNS[".kt"];
+
 function indentOf(line: string): number {
   const m = /^[ \t]*/.exec(line);
   return m ? m[0].replace(/\t/g, "    ").length : 0;
 }
 
-function findSymbols(lines: string[], ext: string): SymbolLine[] {
-  const out: SymbolLine[] = [];
-  const isJs = JS_EXTS.has(ext);
-  const isPy = PY_EXTS.has(ext);
-  const isMd = MD_EXTS.has(ext);
-  if (!isJs && !isPy && !isMd) return out;
+function firstMatch(line: string, patterns: RegExp[]): string | undefined {
+  for (const re of patterns) {
+    const m = re.exec(line);
+    if (m) return m[1];
+  }
+  return undefined;
+}
 
+/** A function that returns the name declared on a line, or undefined. */
+function symbolFinder(ext: string): ((line: string) => string | undefined) | undefined {
+  if (JS_EXTS.has(ext)) {
+    return (line) => {
+      const name = firstMatch(line, JS_PATTERNS);
+      if (name) return name;
+      const m = JS_METHOD.exec(line);
+      return m && !JS_KEYWORDS.has(m[1]) ? m[1] : undefined;
+    };
+  }
+  if (PY_EXTS.has(ext)) return (line) => firstMatch(line, PY_PATTERNS);
+  if (C_FAMILY_EXTS.has(ext)) return cFamilySymbol;
+  const patterns = PATTERNS[ext];
+  return patterns ? (line) => firstMatch(line, patterns) : undefined;
+}
+
+export function findSymbols(lines: string[], ext: string): SymbolLine[] {
+  const out: SymbolLine[] = [];
+  if (MD_EXTS.has(ext)) {
+    lines.forEach((line, i) => {
+      const m = line.length <= 400 ? MD_HEADING.exec(line) : null;
+      if (m) out.push({ line: i, name: m[2], indent: m[1].length - 1 });
+    });
+    return out;
+  }
+  const find = symbolFinder(ext);
+  if (!find) return out;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (line.length > 400) continue;
-    if (isMd) {
-      const m = MD_HEADING.exec(line);
-      if (m) out.push({ line: i, name: m[2], indent: m[1].length - 1 });
-      continue;
-    }
-    const patterns = isJs ? JS_PATTERNS : PY_PATTERNS;
-    let name: string | undefined;
-    for (const re of patterns) {
-      const m = re.exec(line);
-      if (m) {
-        name = m[1];
-        break;
-      }
-    }
-    if (!name && isJs) {
-      const m = JS_METHOD.exec(line);
-      if (m && !JS_KEYWORDS.has(m[1])) name = m[1];
-    }
+    const name = find(line);
     if (name) out.push({ line: i, name, indent: indentOf(line) });
   }
   return out;

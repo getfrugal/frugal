@@ -20,7 +20,7 @@ const LANGUAGES: Record<string, string> = {
   ".py": "Python", ".pyi": "Python",
   ".vue": "Vue", ".svelte": "Svelte", ".astro": "Astro",
   ".css": "CSS", ".scss": "SCSS", ".html": "HTML", ".md": "Markdown", ".mdx": "Markdown",
-  ".go": "Go", ".rs": "Rust", ".java": "Java", ".kt": "Kotlin", ".cs": "C#", ".cpp": "C++", ".c": "C",
+  ".go": "Go", ".rs": "Rust", ".java": "Java", ".kt": "Kotlin", ".cs": "C#", ".cpp": "C++", ".cc": "C++", ".cxx": "C++", ".hpp": "C++", ".hh": "C++", ".c": "C", ".h": "C/C++", ".kts": "Kotlin",
   ".rb": "Ruby", ".php": "PHP", ".swift": "Swift", ".dart": "Dart", ".sql": "SQL",
 };
 

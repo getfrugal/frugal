@@ -1,6 +1,6 @@
 {
   "name": "frugal-code",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Frugal: token-saving project context for Claude. A free, local, read-only MCP server that sends Claude only the code it needs, with the exact library versions you have installed.",
   "type": "module",

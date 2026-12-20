@@ -308,7 +308,7 @@ describe("tools on a sample project", async () => {
   });
 
   it("index_status reports the session totals", async () => {
-    const out = indexStatus(ctx);
+    const out = indexStatus(ctx, "demo");
     expect(out).toMatch(/ready/);
     expect(out).toMatch(/1 sensitive \(never read\)/);
     expect(out).toMatch(/tokens used/);

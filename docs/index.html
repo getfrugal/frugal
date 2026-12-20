@@ -235,7 +235,7 @@
       <p class="sub">Claude Desktop runs Frugal with its own built-in Node.js, so there's nothing else to install and no config file to edit.</p>
       <ol class="steps">
         <li><h3>Download</h3><p>Get <code>frugal.mcpb</code>. In Claude Desktop, open Settings → Extensions → Advanced settings → Install Extension and pick it.</p></li>
-        <li><h3>Pick your project</h3><p>Choose one project folder. Frugal can read that folder and nothing else.</p></li>
+        <li><h3>Pick your projects</h3><p>Choose the folder that holds your projects. Frugal finds each one, and can read those folders and nothing else.</p></li>
         <li><h3>Ask</h3><p>“Where is login handled?” or “Write this with the pandas I have installed.” Claude finds the code itself.</p></li>
       </ol>
     </div>
@@ -279,7 +279,7 @@
       <p class="sub">Giving an AI access to your computer should be boring. Frugal is built to stay that way.</p>
       <div class="grid">
         <div><h3>Read-only</h3><p>No tool writes, deletes or runs anything. Frugal never runs your project's code.</p></div>
-        <div><h3>One folder</h3><p>Paths are checked before and after links are resolved, so <code>..</code>, symlinks and network paths can't escape. It refuses a whole drive or your home folder.</p></div>
+        <div><h3>Only your folders</h3><p>Each project is locked to its own folder. Paths are checked before and after links are resolved, so <code>..</code>, symlinks and network paths can't escape. It refuses a whole drive or your home folder.</p></div>
         <div><h3>Secrets stay out</h3><p><code>.env</code>, keys, certificates and <code>.ssh</code> are never read. Known secret formats are replaced with <code>[REDACTED]</code> before anything reaches Claude.</p></div>
         <div><h3>Private</h3><p>Indexing and search run on your computer. No telemetry, no account, no Frugal server.</p></div>
       </div>
@@ -301,7 +301,7 @@
   <section class="closing" aria-labelledby="end-h">
     <div class="wrap">
       <h2 id="end-h">Make your free plan go further.</h2>
-      <p class="sub" style="margin-left:auto;margin-right:auto">One download, one folder, and Claude stops asking you to paste code.</p>
+      <p class="sub" style="margin-left:auto;margin-right:auto">One download, and Claude stops asking you to paste code.</p>
       <div class="cta">
         <a class="btn" href="https://github.com/getfrugal/frugal/releases/latest/download/frugal.mcpb">Download for Claude Desktop</a>
         <a href="https://github.com/getfrugal/frugal">Read the code on GitHub</a>

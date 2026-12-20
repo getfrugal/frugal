@@ -123,7 +123,7 @@ describe("config", () => {
   it("accepts a project folder and compact mode", () => {
     const root = makeDir({ "a.ts": "" });
     const cfg = parseConfig([root, "--compact"], {});
-    expect(cfg.root).toBe(path.resolve(root));
+    expect(cfg.roots).toEqual([path.resolve(root)]);
     expect(cfg.compact).toBe(true);
     expect(cfg.limits.readLines).toBe(100);
   });

@@ -9,14 +9,30 @@ interface Snippet {
   score: number;
 }
 
-/** Pick the window of `maxLines` that starts just before the first line mentioning a query term. */
+/**
+ * Pick the window of `maxLines` that mentions the query terms most, starting a
+ * few lines before its first mention. The first mention alone is often an
+ * import line, far from the code the question is about.
+ */
 function focusWindow(lines: string[], start: number, terms: string[], maxLines: number) {
   if (lines.length <= maxLines) return { lines, start };
-  const idx = lines.findIndex((l) => {
+  const hits = lines.map((l) => {
     const lower = l.toLowerCase();
-    return terms.some((t) => lower.includes(t));
+    return terms.filter((t) => lower.includes(t)).length;
   });
-  const from = Math.max(0, Math.min(idx < 0 ? 0 : idx - 3, lines.length - maxLines));
+  let best = -1;
+  let bestScore = 0;
+  for (let i = 0; i < hits.length; i++) {
+    if (hits[i] === 0) continue;
+    const from = Math.max(0, Math.min(i - 3, lines.length - maxLines));
+    let score = 0;
+    for (let j = from; j < from + maxLines; j++) score += hits[j];
+    if (score > bestScore) {
+      bestScore = score;
+      best = from;
+    }
+  }
+  const from = best < 0 ? 0 : best;
   return { lines: lines.slice(from, from + maxLines), start: start + from };
 }
 

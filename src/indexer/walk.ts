@@ -8,7 +8,7 @@ export const MAX_FILE_BYTES = 1_000_000;
 export const MAX_FILES = 20_000;
 
 /** Folders that are never project code. */
-const IGNORED_DIRS = new Set([
+export const IGNORED_DIRS = new Set([
   "node_modules",
   "bower_components",
   "dist",

@@ -4,8 +4,8 @@
   "name": "frugal",
   "display_name": "Frugal",
   "version": "0.0.0",
-  "description": "Lets Claude see one coding project and send only the code it needs. Read-only, local, free.",
-  "long_description": "Frugal lets Claude work with a coding project on your computer without you pasting files, and without spending your usage limit on whole files.\n\n- **Search code:** Claude gets the 2-3 snippets that answer the question, with file:line, not whole files.\n- **Your library versions:** Claude reads signatures from the packages actually installed in the project (node_modules, .venv), so it stops guessing old APIs.\n- **Visible savings:** every result shows its token cost and the estimated saving.\n- **Safe by default:** read-only, locked to the one folder you choose, never opens .env or key files, and hides known secret formats before anything reaches Claude.\n\nEverything runs on your computer. No account, no API key, no telemetry.",
+  "description": "Lets Claude see your coding projects and send only the code it needs. Read-only, local, free.",
+  "long_description": "Frugal lets Claude work with the coding projects on your computer without you pasting files, and without spending your usage limit on whole files.\n\n- **Search code:** Claude gets the 2-3 snippets that answer the question, with file:line, not whole files.\n- **Your library versions:** Claude reads signatures from the packages actually installed in the project (node_modules, .venv), so it stops guessing old APIs.\n- **Visible savings:** every result shows its token cost and the estimated saving.\n- **All your projects:** choose a folder that holds your projects, and Claude picks the one you ask about. New projects show up on their own.\n- **Safe by default:** read-only, locked to the folders you choose, never opens .env or key files, and hides known secret formats before anything reaches Claude.\n\nEverything runs on your computer. No account, no API key, no telemetry.",
   "author": {
     "name": "Frugal",
     "url": "https://github.com/getfrugal"
@@ -23,25 +23,45 @@
     "entry_point": "server/index.mjs",
     "mcp_config": {
       "command": "node",
-      "args": ["${__dirname}/server/index.mjs", "${user_config.project_folder}"],
+      "args": [
+        "${__dirname}/server/index.mjs",
+        "${user_config.project_folder}"
+      ],
       "env": {
-        "FRUGAL_COMPACT": "${user_config.compact}"
+        "FRUGAL_COMPACT": "${user_config.compact}",
+        "FRUGAL_REQUIRE_FOLDER": "1"
       }
     }
   },
   "tools": [
-    { "name": "project_overview", "description": "Layout, languages, frameworks and installed package versions" },
-    { "name": "search_code", "description": "The 2-3 snippets that answer a question, with file:line" },
-    { "name": "read_file", "description": "A line range of one file, size-capped" },
-    { "name": "lookup_api", "description": "A library function's real signature, from the installed version" },
-    { "name": "index_status", "description": "Indexing progress and tokens used vs. saved" }
+    {
+      "name": "project_overview",
+      "description": "Layout, languages, frameworks and installed package versions"
+    },
+    {
+      "name": "search_code",
+      "description": "The 2-3 snippets that answer a question, with file:line"
+    },
+    {
+      "name": "read_file",
+      "description": "A line range of one file, size-capped"
+    },
+    {
+      "name": "lookup_api",
+      "description": "A library function's real signature, from the installed version"
+    },
+    {
+      "name": "index_status",
+      "description": "Indexing progress and tokens used vs. saved"
+    }
   ],
   "user_config": {
     "project_folder": {
       "type": "directory",
-      "title": "Project folder",
-      "description": "The one coding project Claude may read, for example Documents\\my-app. Not your whole drive or home folder. Frugal never changes anything in it.",
-      "required": true
+      "title": "Project folders",
+      "description": "Your coding projects, or a folder that holds them (for example Documents\\GitHub). Frugal finds each project inside and only reads these folders. Not your whole drive or home folder.",
+      "required": true,
+      "multiple": true
     },
     "compact": {
       "type": "boolean",
@@ -50,11 +70,26 @@
       "default": false
     }
   },
-  "keywords": ["code", "search", "tokens", "developer", "offline", "read-only"],
+  "keywords": [
+    "code",
+    "search",
+    "tokens",
+    "developer",
+    "offline",
+    "read-only"
+  ],
   "license": "MIT",
-  "privacy_policies": ["https://github.com/getfrugal/frugal#privacy"],
+  "privacy_policies": [
+    "https://github.com/getfrugal/frugal#privacy"
+  ],
   "compatibility": {
-    "platforms": ["win32", "darwin", "linux"],
-    "runtimes": { "node": ">=18.0.0" }
+    "platforms": [
+      "win32",
+      "darwin",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
   }
 }

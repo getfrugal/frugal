@@ -34,7 +34,10 @@ export const NORMAL_LIMITS: Config["limits"] = {
 /** A ready-to-use tool context for a project folder, with an isolated cache. */
 export async function contextFor(root: string, limits = NORMAL_LIMITS) {
   const cacheDir = makeDir({}, "frugal-cache-");
-  const { ctx } = createServer({ root, compact: false, limits }, cacheDir);
+  const { workspace } = createServer({ roots: [root], compact: false, limits }, cacheDir);
+  const projects = workspace.list();
+  if (projects.length !== 1) throw new Error(`expected one project in ${root}, found ${projects.length}`);
+  const ctx = workspace.context(projects[0]);
   await ctx.index.start();
   return ctx;
 }

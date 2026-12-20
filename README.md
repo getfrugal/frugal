@@ -36,10 +36,10 @@ Frugal's five tool descriptions also cost a few hundred tokens on each message w
 
 1. Download **[frugal.mcpb](https://github.com/getfrugal/frugal/releases/latest/download/frugal.mcpb)**.
 2. In Claude Desktop, open **Settings → Extensions → Advanced settings → Install Extension** and pick the file. Dragging the file into the Claude Desktop window or double-clicking it also works on some computers, but not always with the Microsoft Store version of Claude.
-3. Choose your **project folder**: one project, such as `Documents\my-app`, not your whole drive or home folder.
+3. Choose your **project folders**: a folder that holds your projects, such as `Documents\GitHub`, or one or more project folders. Not your whole drive or home folder.
 4. In a new chat, ask: *"Give me an overview of my project."*
 
-Claude Desktop runs Frugal with its own built-in Node.js, so there's nothing else to install. To switch projects, change the folder in **Settings → Extensions → Frugal**.
+Claude Desktop runs Frugal with its own built-in Node.js, so there's nothing else to install. Frugal finds every project in the folders you chose: the folder itself or any folder directly inside it with a `package.json`, `requirements.txt`, `pyproject.toml`, `.git` or similar. Name the project in your question (*"In my-app, where is login handled?"*); if you don't, Claude asks or lists your projects. New projects show up on their own, and each is indexed the first time you ask about it.
 
 ## Tools
 
@@ -51,12 +51,12 @@ Claude Desktop runs Frugal with its own built-in Node.js, so there's nothing els
 | `lookup_api` | The real signature and docs of a function from the installed package: npm (types or JS source) and Python (`.venv`) |
 | `index_status` | Indexing progress, skipped files, and tokens used vs. saved this session |
 
-**Free-plan mode** halves every result size. Turn it on in the extension's settings, or add `--compact` after the project folder.
+**Free-plan mode** halves every result size. Turn it on in the extension's settings, or add `--compact` after the folders.
 
 ## Safety
 
 - **Read-only.** No tool writes, deletes or runs anything. Frugal never runs your project's code.
-- **One folder.** Every path is checked before and after links are resolved, so `..`, symlinks, junctions, network paths and alternate data streams can't reach outside the project. It refuses a whole drive or your home folder.
+- **Only the folders you choose.** Each project is locked to its own folder: every path is checked before and after links are resolved, so `..`, symlinks, junctions, network paths and alternate data streams can't reach outside it. Linked folders are never followed when looking for projects. It refuses a whole drive or your home folder.
 - **Secrets stay out.** `.env`, keys, certificates, `.git/`, `.ssh/`, credentials files and similar are never indexed or read. Known secret formats (API keys, tokens, private keys, passwords in URLs) are replaced with `[REDACTED]` before indexing and again before anything is returned.
 - **Best effort.** Redaction can miss a secret written in plain prose. Frugal can't limit what other MCP servers you've installed can do.
 
@@ -89,7 +89,7 @@ Yes. It's MIT-licensed and runs on your machine. There's nothing to pay for and 
 
 ## Troubleshooting
 
-- **Claude says "Frugal is installed but can't open the project".** The folder setting is empty, missing or too broad. Choose one project folder in **Settings → Extensions → Frugal**.
+- **Claude says "Frugal is installed but can't open the project".** The folder setting is empty, missing or too broad. Choose your project folders in **Settings → Extensions → Frugal**.
 - **Frugal doesn't appear in the tools menu.** Fully quit Claude Desktop from the tray icon, not just the window, and reopen it.
 - **Search results look old.** Frugal re-checks for changed files before a search, at most every 5 seconds. Ask Claude to run `index_status` to see when it last scanned.
 

@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { documentWeight } from "../src/indexer/index.js";
 import { expansions, processTerm, stem } from "../src/indexer/tokenize.js";
+import { searchCode } from "../src/tools/searchCode.js";
+import { cleanup, contextFor, makeDir, NORMAL_LIMITS } from "./helpers.js";
+
+afterAll(cleanup);
 
 describe("stemming", () => {
   it.each([
@@ -43,5 +47,24 @@ describe("document weights", () => {
     expect(documentWeight("tests/test_auth.py")).toBeLessThan(1);
     expect(documentWeight("src/auth.test.ts")).toBeLessThan(1);
     expect(documentWeight("src/contest.ts")).toBe(1);
+  });
+});
+
+describe("snippet window", () => {
+  it("shows the code that mentions the query most, not the first import that mentions it", async () => {
+    const filler = Array.from({ length: 30 }, (_, i) => `const pad${i} = ${i};`).join("\n");
+    const file = [
+      'import { loginSchema } from "./schemas.js";',
+      filler,
+      "// Login: check the password, then start a session.",
+      "export async function handleLogin(req) {",
+      "  const login = parseLogin(req);",
+      "  return startSession(login);",
+      "}",
+    ].join("\n");
+    const root = makeDir({ "package.json": "{}", "src/auth.js": file });
+    const ctx = await contextFor(root, { ...NORMAL_LIMITS, snippetLines: 10 });
+    const out = await searchCode(ctx, "where is login handled");
+    expect(out).toMatch(/handleLogin/);
   });
 });

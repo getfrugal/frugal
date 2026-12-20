@@ -1,5 +1,5 @@
 // Call Frugal tools on any project over stdio, the way Claude Desktop does.
-// Usage: node scripts/probe.mjs <project-folder> <tool> '<json-args>' [<tool> '<json-args>' ...]
+// Usage: node scripts/probe.mjs <folder[;folder...]> <tool> '<json-args>' [<tool> '<json-args>' ...]
 //   e.g. node scripts/probe.mjs C:\code\app search_code '{"query":"login"}' index_status '{}'
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -15,7 +15,8 @@ if (!project || rest.length % 2 !== 0) {
 
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [path.join(here, "..", "dist", "index.js"), path.resolve(project)],
+  args: [path.join(here, "..", "dist", "index.js"), ...project.split(";").map((p) => path.resolve(p))],
+  env: { ...process.env, FRUGAL_REQUIRE_FOLDER: "1" },
   stderr: "inherit",
 });
 const client = new Client({ name: "frugal-probe", version: "0.0.0" });

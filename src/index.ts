@@ -3,17 +3,22 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { parseConfig } from "./config.js";
 import { createServer, createSetupServer, VERSION } from "./server.js";
-import type { ToolContext } from "./tools/context.js";
+import type { Workspace } from "./workspace.js";
 
 // stdout carries MCP messages, so every log line goes to stderr.
 async function main(): Promise<void> {
   let server: McpServer;
-  let ctx: ToolContext | undefined;
+  let workspace: Workspace | undefined;
   let label: string;
   try {
     const config = parseConfig(process.argv.slice(2));
-    ({ server, ctx } = createServer(config));
-    label = `serving ${config.root} (read-only${config.compact ? ", compact" : ""})`;
+    ({ server, workspace } = createServer(config));
+    const projects = workspace.list();
+    const mode = `read-only${config.compact ? ", compact" : ""}`;
+    label =
+      projects.length === 1
+        ? `serving ${projects[0].lock.root} (${mode})`
+        : `serving ${projects.length} projects from ${config.roots.join(", ")} (${mode})`;
   } catch (err) {
     const problem = err instanceof Error ? err.message : String(err);
     server = createSetupServer(problem);
@@ -21,9 +26,12 @@ async function main(): Promise<void> {
   }
   await server.connect(new StdioServerTransport());
   console.error(`[frugal] ${VERSION} ${label}`);
-  // Index in the background so the app sees the server start immediately.
-  if (ctx) {
-    const index = ctx.index;
+
+  // With one project, index it now in the background so the first question is fast.
+  // With several, each is indexed the first time it's used.
+  const projects = workspace?.list() ?? [];
+  if (workspace && projects.length === 1) {
+    const index = workspace.context(projects[0]).index;
     void index.start().then(() => {
       const s = index.getStats();
       console.error(`[frugal] index ${s.state}: ${s.filesIndexed} files, ${s.chunks} sections`);

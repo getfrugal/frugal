@@ -75,16 +75,6 @@
   .btn:hover { background: var(--accent-strong); }
   @media (prefers-color-scheme: dark) { .btn { color: #06130e; } }
   .btn small { font-weight: 500; opacity: 0.8; }
-  .cmd {
-    display: inline-flex; align-items: center; gap: 4px;
-    font-family: var(--mono); font-size: 14px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 4px 4px 14px;
-  }
-  .cmd button {
-    font: 600 13px var(--sans); color: var(--muted); background: transparent;
-    border: 1px solid transparent; border-radius: 7px; padding: 8px 10px; cursor: pointer;
-  }
-  .cmd button:hover { color: var(--ink); border-color: var(--line); }
   .fine { font-size: 14px; color: var(--muted); margin-top: 16px; }
 
   /* Result card */
@@ -158,7 +148,7 @@
     nav a.hide-sm { display: none; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .btn, .cmd button, nav a { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+    .btn, nav a { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
   }
 </style>
 </head>
@@ -190,9 +180,8 @@
           <a class="btn" href="https://github.com/getfrugal/frugal/releases/latest/download/frugal.mcpb">
             Download for Claude Desktop <small>288 KB</small>
           </a>
-          <span class="cmd"><span id="npx">npx -y frugal-code</span><button type="button" data-copy="npx -y frugal-code" aria-label="Copy the npx command">Copy</button></span>
         </div>
-        <p class="fine">Windows and macOS. Also works in Claude Code, VS Code and Cursor. <a href="https://github.com/getfrugal/frugal#install">Install guide</a></p>
+        <p class="fine">For the free Claude Desktop app on Windows and macOS. <a href="https://github.com/getfrugal/frugal#install">Install guide</a></p>
       </div>
 
       <figure style="margin:0">
@@ -304,7 +293,7 @@
       <details><summary>Will it use up my tokens?</summary><p>It's built to do the opposite. A search result is usually under 1,000 tokens, compared with several thousand for pasting the files. While Frugal is switched on, its tool descriptions add a few hundred tokens to each message, so turn it off in chats that aren't about code.</p></details>
       <details><summary>Will it make Claude worse at coding?</summary><p>No. Claude decides when to call it, and you can still paste code whenever you like. Results include <code>file:line</code>, so you can check what Claude saw.</p></details>
       <details><summary>Will it slow down my laptop?</summary><p>No. There's no AI model to download; search is a plain keyword index that runs in milliseconds.</p></details>
-      <details><summary>Does it work on claude.ai or my phone?</summary><p>No. Frugal runs on your computer, so it needs the Claude Desktop app or another local MCP app such as Claude Code, VS Code or Cursor.</p></details>
+      <details><summary>Does it work on claude.ai or my phone?</summary><p>No. Frugal runs on your computer, so it needs the Claude Desktop app on Windows or macOS.</p></details>
       <details><summary>Is it really free?</summary><p>Yes. It's open source under the MIT license and runs on your machine. There's nothing to pay for and nothing to sign up for.</p></details>
     </div>
   </section>
@@ -328,18 +317,5 @@
   </div>
 </footer>
 
-<script>
-  for (const button of document.querySelectorAll("[data-copy]")) {
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy);
-        button.textContent = "Copied";
-      } catch {
-        button.textContent = "Select and copy";
-      }
-      setTimeout(() => (button.textContent = "Copy"), 1600);
-    });
-  }
-</script>
 </body>
 </html>

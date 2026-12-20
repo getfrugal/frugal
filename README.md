@@ -5,7 +5,7 @@
 <p align="center"><b>Token-saving project context for Claude.</b><br>
 Claude sees your code without you pasting it, sends only the lines it needs,<br>and reads the library versions you actually installed. Free, local, read-only.</p>
 
-<p align="center"><a href="https://github.com/getfrugal/frugal/releases/latest/download/frugal.mcpb"><b>⬇ Download for Claude Desktop</b></a> · <a href="#install">Other apps</a> · <a href="#faq">FAQ</a></p>
+<p align="center"><a href="https://github.com/getfrugal/frugal/releases/latest/download/frugal.mcpb"><b>⬇ Download for Claude Desktop</b></a> · <a href="#install">Install guide</a> · <a href="#faq">FAQ</a></p>
 
 <p align="center"><img src="docs/demo.gif" width="720" alt="Frugal's real output on a sample project: search_code finds the login code in src/routes/auth.js and saves about 1,101 tokens; lookup_api reads the installed zod 4.6.7 and saves about 12,823 tokens."></p>
 
@@ -34,61 +34,12 @@ Frugal's five tool descriptions also cost a few hundred tokens on each message w
 
 ## Install
 
-### Claude Desktop (recommended)
-
 1. Download **[frugal.mcpb](https://github.com/getfrugal/frugal/releases/latest/download/frugal.mcpb)**.
 2. In Claude Desktop, open **Settings → Extensions → Advanced settings → Install Extension** and pick the file. Dragging the file into the Claude Desktop window or double-clicking it also works on some computers, but not always with the Microsoft Store version of Claude.
 3. Choose your **project folder**: one project, such as `Documents\my-app`, not your whole drive or home folder.
 4. In a new chat, ask: *"Give me an overview of my project."*
 
 Claude Desktop runs Frugal with its own built-in Node.js, so there's nothing else to install. To switch projects, change the folder in **Settings → Extensions → Frugal**.
-
-### Claude Code
-
-Windows:
-
-```powershell
-claude mcp add frugal -- cmd /c npx -y frugal-code C:\path\to\my-project
-```
-
-macOS / Linux:
-
-```bash
-claude mcp add frugal -- npx -y frugal-code /path/to/my-project
-```
-
-### VS Code (Copilot agent mode)
-
-Add `.vscode/mcp.json` to your project:
-
-```json
-{
-  "servers": {
-    "frugal": { "type": "stdio", "command": "npx", "args": ["-y", "frugal-code", "${workspaceFolder}"] }
-  }
-}
-```
-
-### Cursor and other MCP apps
-
-Any app that runs local (stdio) MCP servers works. The command is `npx -y frugal-code <project-folder>`, which needs [Node.js](https://nodejs.org) 18 or newer.
-
-### Claude Desktop, by hand
-
-Open **Settings → Developer → Edit Config**. Use that button rather than looking for the file yourself, because the Microsoft Store version of Claude keeps it in an unusual folder. Add:
-
-```json
-{
-  "mcpServers": {
-    "frugal": {
-      "command": "npx",
-      "args": ["-y", "frugal-code", "C:\\Users\\you\\code\\my-project"]
-    }
-  }
-}
-```
-
-Use double backslashes in Windows paths. Then fully quit Claude Desktop (right-click the tray icon → Quit) and reopen it.
 
 ## Tools
 
@@ -128,7 +79,7 @@ No. There's no AI model to download; search is a plain keyword index. The first 
 No. It has no tools that write anything.
 
 **Does it work on claude.ai in the browser or on my phone?**
-No. It runs on your computer, so it needs the Claude Desktop app (Windows or macOS) or another local MCP app.
+No. It runs on your computer, so it needs the Claude Desktop app (Windows or macOS).
 
 **How do I remove it?**
 Remove it in **Settings → Extensions**. To delete the search index too, delete `%LOCALAPPDATA%\frugal`.

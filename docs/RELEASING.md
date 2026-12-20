@@ -4,7 +4,7 @@ Every step here publishes something under the project's accounts, so the maintai
 
 ## Project identity
 
-Frugal is published as **Frugal** from the `getfrugal` GitHub organization and an npm account with the project's own email, not a personal account.
+Frugal is published as **Frugal** from the `getfrugal` GitHub organization, not a personal account. v1 is not published to npm: it targets free-plan Claude Desktop users, who install the `.mcpb` file.
 
 - **Git author.** This repository sets its own author name and email, so commits never carry a personal address. Check before committing:
 
@@ -14,7 +14,6 @@ git config user.name; git config user.email
 
 - **GitHub.** Keep your membership in `getfrugal` private: **github.com/orgs/getfrugal/people**, then set your membership's visibility to **Private**.
 - **What still shows your account:** replies you write on issues and pull requests, and GitHub's public activity feed for the repository. Releases don't, because the release workflow publishes them as `github-actions[bot]`.
-- **npm.** The package page lists the maintainer's npm username, and `npm view` shows their email, so sign up for npm with the project email.
 
 ## Before each release
 
@@ -44,26 +43,6 @@ git push origin v0.1.0
 ```
 
 The README's download link points at `releases/latest/download/frugal.mcpb`, so the file name never changes.
-
-## npm (Claude Code, VS Code, Cursor)
-
-One-time setup: create an npm account with the project email, turn on two-factor authentication, then:
-
-```powershell
-npm login
-```
-
-Each release (`prepublishOnly` runs the tests and the build first):
-
-```powershell
-npm publish
-```
-
-Check it from any folder:
-
-```powershell
-npx -y frugal-code --help
-```
 
 ## Landing page
 

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frugal: token-saving project context for Claude</title>
+<meta name="description" content="Stop pasting code into Claude. Frugal lets Claude find the few lines it needs in your project and read the library versions you actually installed. Free, offline, read-only.">
+<meta property="og:title" content="Frugal: token-saving project context for Claude">
+<meta property="og:description" content="Claude finds the code it needs and reads your installed library versions. Free, offline, read-only. One-click install for Claude Desktop.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230F7B5A'/%3E%3Crect x='112' y='148' width='288' height='56' rx='28' fill='%23fff'/%3E%3Crect x='112' y='228' width='208' height='56' rx='28' fill='%23fff'/%3E%3Crect x='112' y='308' width='128' height='56' rx='28' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --ink: #14201b;
+    --muted: #55615b;
+    --line: #e2e0d9;
+    --accent: #0f7b5a;
+    --accent-strong: #0b5e45;
+    --accent-soft: #e3f2ec;
+    --code-bg: #f4f2ed;
+    --radius: 14px;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1311;
+      --surface: #131b18;
+      --ink: #e7eeea;
+      --muted: #9aa8a1;
+      --line: #25312c;
+      --accent: #3dbb8c;
+      --accent-strong: #62d0a6;
+      --accent-soft: #15302a;
+      --code-bg: #0f1714;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 var(--sans);
+  }
+  a { color: var(--accent-strong); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  code, pre, kbd { font-family: var(--mono); font-size: 0.92em; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header.top { border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; }
+  .brand svg { width: 28px; height: 28px; }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  nav a:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero { padding: 72px 0 56px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--accent-strong); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+  h1 { font-size: clamp(36px, 5vw, 54px); line-height: 1.05; letter-spacing: -0.025em; margin: 18px 0 18px; }
+  .lede { font-size: 19px; color: var(--muted); margin: 0 0 30px; max-width: 34em; }
+  .lede strong { color: var(--ink); font-weight: 600; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+    padding: 13px 20px; border-radius: 10px; border: 0; font-size: 16px; cursor: pointer;
+  }
+  .btn:hover { background: var(--accent-strong); }
+  @media (prefers-color-scheme: dark) { .btn { color: #06130e; } }
+  .btn small { font-weight: 500; opacity: 0.8; }
+  .cmd {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: var(--mono); font-size: 14px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 4px 4px 14px;
+  }
+  .cmd button {
+    font: 600 13px var(--sans); color: var(--muted); background: transparent;
+    border: 1px solid transparent; border-radius: 7px; padding: 8px 10px; cursor: pointer;
+  }
+  .cmd button:hover { color: var(--ink); border-color: var(--line); }
+  .fine { font-size: 14px; color: var(--muted); margin-top: 16px; }
+
+  /* Result card */
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.02), 0 18px 40px -24px rgba(20,32,27,0.25);
+    overflow: hidden;
+  }
+  .card-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .card-head .tool { font-family: var(--mono); color: var(--ink); background: var(--code-bg); padding: 2px 8px; border-radius: 6px; }
+  .card pre { margin: 0; padding: 16px; background: var(--code-bg); overflow-x: auto; font-size: 13px; line-height: 1.55; }
+  .card .loc { color: var(--muted); }
+  .card .kw { color: var(--accent-strong); font-weight: 600; }
+  .card-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .card-foot code { font-size: 13px; color: var(--muted); }
+  .saved { display: flex; align-items: baseline; gap: 8px; }
+  .saved b { font-size: 34px; letter-spacing: -0.02em; color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+  .saved span { font-size: 14px; color: var(--muted); }
+  .caption { font-size: 13px; color: var(--muted); margin: 10px 2px 0; }
+
+  /* Sections */
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 30px; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 32px; max-width: 40em; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .stat { background: var(--surface); padding: 22px 20px; }
+  .stat b { display: block; font-size: 32px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 14px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; padding: 0; margin: 0; list-style: none; }
+  .steps li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .steps li::before {
+    counter-increment: step; content: counter(step);
+    display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; font-size: 14px; margin-bottom: 12px;
+  }
+  .steps h3, .grid h3 { margin: 0 0 6px; font-size: 17px; }
+  .steps p, .grid p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 40px; }
+  .grid div { padding: 6px 0; }
+  .grid code { color: var(--ink); background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+  td:first-child { color: var(--muted); }
+  td.us { color: var(--ink); font-weight: 600; background: var(--accent-soft); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+
+  details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  details:first-of-type { border-top: 1px solid var(--line); }
+  summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 20px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { margin: 10px 0 0; color: var(--muted); max-width: 46em; }
+
+  .closing { text-align: center; }
+  .closing .cta { justify-content: center; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .hero { padding: 44px 0 36px; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 36px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .steps { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+    nav a.hide-sm { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn, .cmd button, nav a { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Frugal home">
+      <svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0F7B5A"/><rect x="112" y="148" width="288" height="56" rx="28" fill="#fff"/><rect x="112" y="228" width="208" height="56" rx="28" fill="#fff"/><rect x="112" y="308" width="128" height="56" rx="28" fill="#fff"/></svg>
+      Frugal
+    </a>
+    <nav aria-label="Main">
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#safety">Safety</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+      <a href="https://github.com/getfrugal/frugal">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Free · works on Claude's free plan</span>
+        <h1>Stop pasting code into Claude.</h1>
+        <p class="lede">Frugal lets Claude <strong>find the few lines it needs</strong> in your project and <strong>read the library versions you actually installed</strong>, so your usage limit lasts longer and the code it writes works. It runs on your laptop and is read-only. No account or API key.</p>
+        <div class="cta">
+          <a class="btn" href="https://github.com/getfrugal/frugal/releases/latest/download/frugal.mcpb">
+            Download for Claude Desktop <small>288 KB</small>
+          </a>
+          <span class="cmd"><span id="npx">npx -y frugal-code</span><button type="button" data-copy="npx -y frugal-code" aria-label="Copy the npx command">Copy</button></span>
+        </div>
+        <p class="fine">Windows and macOS. Also works in Claude Code, VS Code and Cursor. <a href="https://github.com/getfrugal/frugal#install">Install guide</a></p>
+      </div>
+
+      <figure style="margin:0">
+        <div class="card" role="img" aria-label="Illustration of a Frugal search result: one function with its file and line numbers, and a footer showing 1,422 tokens used and 4,371 saved.">
+          <div class="card-head"><span class="tool">search_code</span> “where is the session token created?”</div>
+<pre><span class="loc">### app/auth.py:41-59 · start_session</span>
+<span class="kw">def</span> start_session(db, user) -&gt; str:
+    token = secrets.token_urlsafe(32)
+    db.add(UserSession(
+        user_id=user.id,
+        digest=token_digest(token),
+        expires=now() + SESSION_TTL,
+    ))
+    db.commit()
+    <span class="kw">return</span> token
+<span class="loc">…</span></pre>
+          <div class="card-foot">
+            <code>~1,422 tokens · instead of whole files</code>
+            <div class="saved"><b>4,371</b><span>tokens saved</span></div>
+          </div>
+        </div>
+        <figcaption class="caption">Illustration. Every answer shows what it cost and what it saved; these token figures come from a real search on a 121-file project.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section aria-labelledby="numbers">
+    <div class="wrap">
+      <h2 id="numbers">Measured, not promised</h2>
+      <p class="sub">30 questions about two real projects, a 17-file Express app and a 121-file FastAPI + React app.</p>
+      <div class="stats">
+        <div class="stat"><b>93%</b><span>right code in the top 3 results</span></div>
+        <div class="stat"><b>771</b><span>tokens for a typical search result</span></div>
+        <div class="stat"><b>&lt;40 ms</b><span>per search, on a laptop</span></div>
+        <div class="stat"><b>0</b><span>accounts, API keys or downloads</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h">Set up in two minutes</h2>
+      <p class="sub">Claude Desktop runs Frugal with its own built-in Node.js, so there's nothing else to install and no config file to edit.</p>
+      <ol class="steps">
+        <li><h3>Download</h3><p>Get <code>frugal.mcpb</code> and double-click it. Claude Desktop opens an install screen.</p></li>
+        <li><h3>Pick your project</h3><p>Choose one project folder. Frugal can read that folder and nothing else.</p></li>
+        <li><h3>Ask</h3><p>“Where is login handled?” or “Write this with the pandas I have installed.” Claude finds the code itself.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="tools-h">
+    <div class="wrap">
+      <h2 id="tools-h">What Claude can do with it</h2>
+      <p class="sub">Five small, read-only tools. Each one returns as little as it can.</p>
+      <div class="grid">
+        <div><h3><code>search_code</code></h3><p>The 2–3 snippets that answer a question, with <code>file:line</code>, instead of whole files.</p></div>
+        <div><h3><code>lookup_api</code></h3><p>A function's real signature from the package installed in <code>node_modules</code> or <code>.venv</code>, offline. No more APIs from an older version.</p></div>
+        <div><h3><code>project_overview</code></h3><p>Layout, languages, frameworks and installed versions in a few hundred tokens.</p></div>
+        <div><h3><code>read_file</code></h3><p>Just the line range Claude needs, capped at 200 lines.</p></div>
+        <div><h3><code>index_status</code></h3><p>Indexing progress, and the tokens used and saved this session.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="compare-h">
+    <div class="wrap">
+      <h2 id="compare-h">Compared with what you do today</h2>
+      <div class="table-wrap" style="margin-top:28px">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">Pasting files</th><th scope="col">Cloud docs servers</th><th scope="col">Frugal</th></tr></thead>
+          <tbody>
+            <tr><td>Sees your own code</td><td>Only what you paste</td><td>No</td><td class="us">Searches it</td></tr>
+            <tr><td>Library version</td><td>Claude guesses</td><td>Latest published docs</td><td class="us">The one you installed</td></tr>
+            <tr><td>Tokens per question</td><td>Thousands</td><td>Varies</td><td class="us">Usually under 1,000</td></tr>
+            <tr><td>Account or API key</td><td>No</td><td>Usually</td><td class="us">No</td></tr>
+            <tr><td>Works offline</td><td>n/a</td><td>No</td><td class="us">Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety" aria-labelledby="safety-h">
+    <div class="wrap">
+      <h2 id="safety-h">Safe by default</h2>
+      <p class="sub">Giving an AI access to your computer should be boring. Frugal is built to stay that way.</p>
+      <div class="grid">
+        <div><h3>Read-only</h3><p>No tool writes, deletes or runs anything. Frugal never runs your project's code.</p></div>
+        <div><h3>One folder</h3><p>Paths are checked before and after links are resolved, so <code>..</code>, symlinks and network paths can't escape. It refuses a whole drive or your home folder.</p></div>
+        <div><h3>Secrets stay out</h3><p><code>.env</code>, keys, certificates and <code>.ssh</code> are never read. Known secret formats are replaced with <code>[REDACTED]</code> before anything reaches Claude.</p></div>
+        <div><h3>Private</h3><p>Indexing and search run on your computer. No telemetry, no account, no Frugal server.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <h2 id="faq-h">Questions</h2>
+      <div style="margin-top:28px"></div>
+      <details><summary>Will it use up my tokens?</summary><p>It's built to do the opposite. A search result is usually under 1,000 tokens, compared with several thousand for pasting the files. While Frugal is switched on, its tool descriptions add a few hundred tokens to each message, so turn it off in chats that aren't about code.</p></details>
+      <details><summary>Will it make Claude worse at coding?</summary><p>No. Claude decides when to call it, and you can still paste code whenever you like. Results include <code>file:line</code>, so you can check what Claude saw.</p></details>
+      <details><summary>Will it slow down my laptop?</summary><p>No. There's no AI model to download; search is a plain keyword index that runs in milliseconds.</p></details>
+      <details><summary>Does it work on claude.ai or my phone?</summary><p>No. Frugal runs on your computer, so it needs the Claude Desktop app or another local MCP app such as Claude Code, VS Code or Cursor.</p></details>
+      <details><summary>Is it really free?</summary><p>Yes. It's open source under the MIT license and runs on your machine. There's nothing to pay for and nothing to sign up for.</p></details>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="end-h">
+    <div class="wrap">
+      <h2 id="end-h">Make your free plan go further.</h2>
+      <p class="sub" style="margin-left:auto;margin-right:auto">One download, one folder, and Claude stops asking you to paste code.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/getfrugal/frugal/releases/latest/download/frugal.mcpb">Download for Claude Desktop</a>
+        <a href="https://github.com/getfrugal/frugal">Read the code on GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Frugal is open source under the MIT license. Not affiliated with Anthropic.</span>
+    <span><a href="https://github.com/getfrugal/frugal/issues">Report a problem</a></span>
+  </div>
+</footer>
+
+<script>
+  for (const button of document.querySelectorAll("[data-copy]")) {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Select and copy";
+      }
+      setTimeout(() => (button.textContent = "Copy"), 1600);
+    });
+  }
+</script>
+</body>
+</html>

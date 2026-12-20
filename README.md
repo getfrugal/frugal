@@ -7,7 +7,7 @@ Claude sees your code without you pasting it, sends only the lines it needs,<br>
 
 <p align="center"><a href="https://github.com/getfrugal/frugal/releases/latest/download/frugal.mcpb"><b>⬇ Download for Claude Desktop</b></a> · <a href="#install">Other apps</a> · <a href="#faq">FAQ</a></p>
 
-<!-- Demo GIF goes here: docs/demo.gif (before: Claude guesses an old API; after: Frugal finds the code and the installed version, "saved ~4,371 tokens") -->
+<p align="center"><img src="docs/demo.gif" width="720" alt="Frugal's real output on a sample project: search_code finds the login code in src/routes/auth.js and saves about 1,101 tokens; lookup_api reads the installed zod 4.6.7 and saves about 12,823 tokens."></p>
 
 ## Why
 
@@ -37,7 +37,7 @@ Frugal's five tool descriptions also cost a few hundred tokens on each message w
 ### Claude Desktop (one click, recommended)
 
 1. Download **[frugal.mcpb](https://github.com/getfrugal/frugal/releases/latest/download/frugal.mcpb)**.
-2. Double-click it. If Claude Desktop doesn't open, drag the file into the Claude Desktop window, or use **Settings → Extensions → Advanced settings → Install Extension**.
+2. Open Claude Desktop and **drag the file into its window**. You can also use **Settings → Extensions → Advanced settings → Install Extension**. Double-clicking the file works on some computers, but not with the Microsoft Store version of Claude.
 3. Choose your **project folder**: one project, such as `Documents\my-app`, not your whole drive or home folder.
 4. In a new chat, ask: *"Give me an overview of my project."*
 

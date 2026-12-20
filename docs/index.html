@@ -219,6 +219,14 @@
     </div>
   </div>
 
+  <section aria-labelledby="demo-h">
+    <div class="wrap">
+      <h2 id="demo-h">See it work</h2>
+      <p class="sub">Real output from Frugal on a sample notes app: it finds the login code, then reads the zod version that's actually installed.</p>
+      <img src="demo.gif" width="880" height="520" loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px" alt="Frugal's real output on a sample project: search_code finds the login code in src/routes/auth.js and saves about 1,101 tokens; lookup_api reads the installed zod 4.6.7 and saves about 12,823 tokens.">
+    </div>
+  </section>
+
   <section aria-labelledby="numbers">
     <div class="wrap">
       <h2 id="numbers">Measured, not promised</h2>
@@ -237,7 +245,7 @@
       <h2 id="how-h">Set up in two minutes</h2>
       <p class="sub">Claude Desktop runs Frugal with its own built-in Node.js, so there's nothing else to install and no config file to edit.</p>
       <ol class="steps">
-        <li><h3>Download</h3><p>Get <code>frugal.mcpb</code> and double-click it. Claude Desktop opens an install screen.</p></li>
+        <li><h3>Download</h3><p>Get <code>frugal.mcpb</code> and drag it into the Claude Desktop window. An install screen opens.</p></li>
         <li><h3>Pick your project</h3><p>Choose one project folder. Frugal can read that folder and nothing else.</p></li>
         <li><h3>Ask</h3><p>“Where is login handled?” or “Write this with the pandas I have installed.” Claude finds the code itself.</p></li>
       </ol>

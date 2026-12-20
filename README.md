@@ -28,7 +28,7 @@ Measured on two real projects, a 17-file Express app and a 121-file FastAPI + Re
 | Right code in the top 3 results | 93% (28 of 30) |
 | Tokens per search result | median 771, max 1,422 |
 | Search time | under 40 ms |
-| Install size | 286 KB, nothing else to download |
+| Install size | 291 KB, nothing else to download |
 
 Frugal's five tool descriptions also cost a few hundred tokens on each message while it's switched on. Turn it off in chats that aren't about code.
 

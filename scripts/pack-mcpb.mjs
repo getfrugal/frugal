@@ -31,4 +31,4 @@ const mcpb = path.join(root, "node_modules", "@anthropic-ai", "mcpb", "dist", "c
 execFileSync(process.execPath, [mcpb, "validate", path.join(stage, "manifest.json")], { stdio: "inherit" });
 fs.rmSync(output, { force: true });
 execFileSync(process.execPath, [mcpb, "pack", stage, output], { stdio: "inherit" });
-console.log(`\nOne-click install file: ${path.relative(root, output)} (${Math.round(fs.statSync(output).size / 1024)} KB)`);
+console.log(`\nClaude Desktop install file: ${path.relative(root, output)} (${Math.round(fs.statSync(output).size / 1024)} KB)`);

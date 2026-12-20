@@ -34,10 +34,10 @@ Frugal's five tool descriptions also cost a few hundred tokens on each message w
 
 ## Install
 
-### Claude Desktop (one click, recommended)
+### Claude Desktop (recommended)
 
 1. Download **[frugal.mcpb](https://github.com/getfrugal/frugal/releases/latest/download/frugal.mcpb)**.
-2. Open Claude Desktop and **drag the file into its window**. You can also use **Settings → Extensions → Advanced settings → Install Extension**. Double-clicking the file works on some computers, but not with the Microsoft Store version of Claude.
+2. In Claude Desktop, open **Settings → Extensions → Advanced settings → Install Extension** and pick the file. Dragging the file into the Claude Desktop window or double-clicking it also works on some computers, but not always with the Microsoft Store version of Claude.
 3. Choose your **project folder**: one project, such as `Documents\my-app`, not your whole drive or home folder.
 4. In a new chat, ask: *"Give me an overview of my project."*
 
@@ -164,7 +164,7 @@ npm run build; npm run smoke
 
 - `npm run build` type-checks and bundles the server into `dist/index.js`, which has no runtime dependencies.
 - `npm run smoke` starts the built server over stdio, as Claude Desktop does, and calls every tool on this repo.
-- `npm run pack:mcpb` builds the one-click install file, `build/frugal.mcpb`.
+- `npm run pack:mcpb` builds the install file, `build/frugal.mcpb`.
 - `node scripts/eval.mjs questions.json` scores search quality on your own question set (see the comment at the top of the script).
 - `node scripts/probe.mjs <project> <tool> '<json>'` calls any tool on any project.
 

@@ -26,7 +26,7 @@ Keep each GIF under 5 MB (about 10 fps, 900 px wide) so GitHub shows it inline.
 ## Screenshots
 
 - `index_status` after a few questions, showing the session total of tokens used and saved. This is the "saved 21,000 tokens" image for Reddit and LinkedIn.
-- The install screen after dragging `frugal.mcpb` into Claude Desktop, with the folder picker. It shows how easy setup is.
+- The install screen after installing `frugal.mcpb` from Claude Desktop's Settings, with the folder picker. It shows how easy setup is.
 
 ## Where they go
 

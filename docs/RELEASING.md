@@ -31,7 +31,7 @@ npm run pack:mcpb
 
 3. Commit and push to `main`. CI runs the tests on Windows, macOS and Linux.
 
-## GitHub release (the one-click Claude Desktop install)
+## GitHub release (the Claude Desktop install file)
 
 Push a tag that matches the version. The release workflow builds `frugal.mcpb` and publishes the release:
 
@@ -74,5 +74,5 @@ npx -y frugal-code --help
 On a computer, or a Windows account, that has never had Frugal:
 
 1. Download `frugal.mcpb` from the README link while logged out of GitHub.
-2. Drag it into the Claude Desktop window, choose a project folder, and ask *"Give me an overview of my project."*
+2. Install it from Claude Desktop's Settings → Extensions → Advanced settings → Install Extension, choose a project folder, and ask *"Give me an overview of my project."*
 3. Time it. The goal is a beginner getting this far in under 5 minutes without help.

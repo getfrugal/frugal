@@ -39,7 +39,7 @@ Frugal's five tool descriptions also cost a few hundred tokens on each message w
 3. Choose your **project folders**: a folder that holds your projects, such as `Documents\GitHub`, or one or more project folders. Not your whole drive or home folder.
 4. In a new chat, ask: *"Give me an overview of my project."*
 
-Claude Desktop runs Frugal with its own built-in Node.js, so there's nothing else to install. Frugal finds every project in the folders you chose: the folder itself or any folder directly inside it with a `package.json`, `requirements.txt`, `pyproject.toml`, `.git` or similar. Name the project in your question (*"In my-app, where is login handled?"*); if you don't, Claude asks or lists your projects. New projects show up on their own, and each is indexed the first time you ask about it.
+You only download the one file: you don't need Git, Node.js or Python. (Frugal itself is written in JavaScript, and Claude Desktop already includes what it needs to run it.) Your projects can be in any language. Frugal finds every project in the folders you chose: the folder itself or any folder directly inside it with a `package.json`, `requirements.txt`, `pyproject.toml`, `.git` or similar. Name the project in your question (*"In my-app, where is login handled?"*); if you don't, Claude asks or lists your projects. New projects show up on their own, and each is indexed the first time you ask about it.
 
 ## Tools
 
@@ -65,6 +65,9 @@ Claude Desktop runs Frugal with its own built-in Node.js, so there's nothing els
 Indexing and search run entirely on your computer. Only the snippets Claude asks for, after redaction, are sent to Claude. There's no telemetry, no account and no Frugal server. The search index is cached in your local app-data folder (`%LOCALAPPDATA%\frugal\cache` on Windows, `~/.cache/frugal` elsewhere), never inside your project.
 
 ## FAQ
+
+**Which languages does it work with?**
+Any. Search, reading files and the project overview work for JavaScript, TypeScript, Python, Java, C, C++, C#, Go, Rust, PHP, Ruby, Kotlin, Swift and Dart. JavaScript/TypeScript and Python get the most: search results split into functions and classes, framework detection, and `lookup_api` for your installed library versions.
 
 **Will it use up my tokens?**
 It's built to do the opposite. A search result is usually under 1,000 tokens, compared with several thousand for pasting the files. The tool descriptions add a few hundred tokens to each message while Frugal is on.

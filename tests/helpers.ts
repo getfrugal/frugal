@@ -27,6 +27,8 @@ export const NORMAL_LIMITS: Config["limits"] = {
   snippetLines: 40,
   searchChars: 6000,
   readLines: 200,
+  readChars: 16000,
+  lineChars: 400,
   overviewChars: 1600,
   lookupChars: 2000,
 };

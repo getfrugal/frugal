@@ -10,7 +10,9 @@ import { expansions, processTerm, queryTerms, tokenize } from "./tokenize.js";
 import { looksBinary, walkProject, type SkipCounts, type WalkedFile } from "./walk.js";
 
 /** Bump when chunking or redaction changes, so old caches are rebuilt. */
-const CACHE_VERSION = 1;
+// 3: rebuilds caches written before 0.1.1, which added sections for Java, C/C++, C#,
+// Go, Kotlin, PHP and more.
+const CACHE_VERSION = 3;
 /** Re-check the disk for changes at most this often. */
 const RESCAN_INTERVAL_MS = 5_000;
 
@@ -42,6 +44,8 @@ export interface IndexStats {
   truncated: boolean;
   lastScan: Date | null;
   error?: string;
+  /** How many times the search index was built; lets tests check refreshes skip it. */
+  rebuilds?: number;
 }
 
 /**
@@ -74,6 +78,7 @@ export class ProjectIndex {
     lastScan: null,
   };
   private ready: Promise<void> | null = null;
+  private searchBuilt = false;
   private rescanning: Promise<void> | null = null;
   private readonly cachePath: string;
 
@@ -200,7 +205,8 @@ export class ProjectIndex {
     if (Object.keys(cached).length !== next.size) changed = true;
 
     this.files = next;
-    this.rebuildSearch();
+    // A refresh with no edits keeps the existing search index: rebuilding it is the slow part on big projects.
+    if (changed || !this.searchBuilt) this.rebuildSearch();
     this.stats.state = "ready";
     this.stats.lastScan = new Date();
     if (changed) this.saveCache();
@@ -210,6 +216,8 @@ export class ProjectIndex {
     this.mini = ProjectIndex.newMini();
     const all = [...this.files.values()].flatMap((f) => f.chunks);
     this.mini.addAll(all);
+    this.searchBuilt = true;
+    this.stats.rebuilds = (this.stats.rebuilds ?? 0) + 1;
     this.stats.filesIndexed = this.files.size;
     this.stats.chunks = all.length;
   }

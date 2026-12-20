@@ -10,6 +10,10 @@ export interface Limits {
   searchChars: number;
   /** Max lines read_file returns. */
   readLines: number;
+  /** Max characters read_file returns, so a few very long lines can't blow the budget. */
+  readChars: number;
+  /** Longer lines (minified code, data blobs) are cut to this many characters. */
+  lineChars: number;
   /** Max characters in a project overview. */
   overviewChars: number;
   /** Max characters in an API lookup. */
@@ -22,6 +26,8 @@ const NORMAL: Limits = {
   // Leaves room for headers and the footer, so a result stays under ~1,500 tokens.
   searchChars: 5400,
   readLines: 200,
+  readChars: 16000,
+  lineChars: 400,
   overviewChars: 1600,
   lookupChars: 2000,
 };
@@ -32,6 +38,8 @@ const COMPACT: Limits = {
   snippetLines: 20,
   searchChars: 2700,
   readLines: 100,
+  readChars: 8000,
+  lineChars: 240,
   overviewChars: 800,
   lookupChars: 1000,
 };

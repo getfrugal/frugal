@@ -62,6 +62,51 @@ describe("redaction", () => {
     expect(redact(docs)).toEqual({ text: docs, count: 0 });
   });
 
+  it("hides unquoted secrets in env files, shell scripts, YAML and compose files", () => {
+    const value = "abc123" + rep("x", 6);
+    const lines = [
+      `export API_KEY=${value}`,
+      `STRIPE_SECRET_KEY=${value}`,
+      `set DB_PASSWORD=${value}`,
+      `  db_password: ${value}`,
+      `  - GITHUB_TOKEN=${value}`,
+      `CLIENT_SECRET=${value}   # from the dashboard`,
+      `AUTH_TOKEN=${value}\r`,
+    ];
+    const { text, count } = redact(lines.join("\n"));
+    expect(count).toBe(lines.length);
+    expect(text).not.toContain(value);
+    expect(text).toContain("export API_KEY=[REDACTED:secret]");
+    expect(text).toContain("  db_password: [REDACTED:secret]");
+    expect(text).toContain("CLIENT_SECRET=[REDACTED:secret]   # from the dashboard");
+  });
+
+  it("hides the short unquoted key from the report", () => {
+    expect(redact("export API_KEY=abc123").text).toBe("export API_KEY=[REDACTED:secret]");
+  });
+
+  it("leaves unquoted references, settings and placeholders alone", () => {
+    const safe = [
+      "PWD=/home/dev/project1",
+      "API_KEY=$OTHER_KEY",
+      "API_KEY=%API_KEY%",
+      "API_KEY=your_api_key_here",
+      "API_KEY=changeme",
+      "SECRET_KEY = settings.SECRET_KEY",
+      "secret_key = os.environ[\"SECRET_KEY\"]",
+      "password = get_password()",
+      "apiKey := os.Getenv(\"API_KEY\")",
+      "  apiKey: config.apiKey,",
+      "TOKEN_URL=https://auth.example.com/token",
+      "SECRET_MANAGER=https://vault.example.com/v1",
+      "max_tokens: 4096",
+      "REQUIRE_PASSWORD=true",
+      "token: ${{ secrets.GITHUB_TOKEN }}",
+      "const token = process.env.API_TOKEN;",
+    ].join("\n");
+    expect(redact(safe)).toEqual({ text: safe, count: 0 });
+  });
+
   it("is idempotent", () => {
     const once = redact(Object.values(FAKE).join("\n"));
     const twice = redact(once.text);

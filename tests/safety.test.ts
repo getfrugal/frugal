@@ -89,8 +89,12 @@ describe("sensitive files", () => {
     ".npmrc",
     "service-account-prod.json",
     "infra/terraform.tfstate",
+    ".envrc",
+    "api/.envrc",
+    ".dev.vars",
+    "worker/.dev.vars.staging",
   ];
-  const allowed = [".env.example", "src/env.ts", "src/secretsManager.ts", "docs/keys.md", "package.json"];
+  const allowed = [".env.example", ".dev.vars.example", ".envrc.md", "src/env.ts", "src/secretsManager.ts", "docs/keys.md", "package.json"];
 
   for (const p of blocked) it(`blocks ${p}`, () => expect(isSensitive(p)).toBe(true));
   for (const p of allowed) it(`allows ${p}`, () => expect(isSensitive(p)).toBe(false));

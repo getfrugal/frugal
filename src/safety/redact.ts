@@ -44,7 +44,33 @@ const RULES: Rule[] = [
       /((?:password|passwd|pwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|private[_-]?key)["']?\s*[:=]\s*)(["'])([^"'\s]{6,})\2/gi,
     replace: "$1$2[REDACTED:secret]$2",
   },
+  {
+    // Unquoted values on their own line, as in .env files, shell scripts, YAML and
+    // docker-compose: `export API_KEY=abc123`, `db_password: hunter2pass`,
+    // `- GITHUB_TOKEN=...`. Group 2 is the name and group 3 the value; both are
+    // checked in redact() so code such as `password = get_password()` is left alone.
+    kind: "secret-unquoted",
+    pattern:
+      /^(\s*(?:-\s+)?(?:export\s+|set\s+)?([A-Za-z_][A-Za-z0-9_.-]*)\s*[:=]\s*)([^\s"'`#;(){}[\]<>,]+)(?=[ \t]*(?:#.*)?\r?$)/gm,
+    replace: "$1[REDACTED:secret]",
+  },
 ];
+
+/** Names that hold secrets when assigned an unquoted value. */
+const SECRET_NAME =
+  /password|passwd|pwd|secret|api[_-]?key|access[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|private[_-]?key|token$/i;
+/** Shell variables that only look like secret names. */
+const NOT_SECRET_NAME = /^(?:pwd|oldpwd)$/i;
+
+/** True when an unquoted value is a literal secret, not a reference or ordinary setting. */
+function looksLikeSecretValue(value: string): boolean {
+  if (value.length < 6) return false;
+  if (/^(?:true|false|null|nil|none|undefined|yes|no|on|off)$/i.test(value)) return false;
+  if (/^[$%]/.test(value) || value.includes("://")) return false; // $OTHER, %VAR%, URLs
+  if (/^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+$/.test(value)) return false; // settings.SECRET_KEY
+  // Real keys and passwords almost always contain a digit or are long.
+  return /\d/.test(value) || value.length >= 16;
+}
 
 export interface RedactResult {
   text: string;
@@ -62,8 +88,14 @@ export function redact(text: string): RedactResult {
       const match = args[0] as string;
       if (match.includes("[REDACTED:")) return match;
       // For rules that keep context, group 2 (url-password) or 3 (secret) is the value itself.
-      const value = rule.kind === "url-password" ? args[2] : rule.kind === "secret" ? args[3] : null;
+      const value =
+        rule.kind === "url-password" ? args[2] : rule.kind === "secret" || rule.kind === "secret-unquoted" ? args[3] : null;
       if (typeof value === "string" && PLACEHOLDER.test(value)) return match;
+      if (rule.kind === "secret-unquoted") {
+        const name = args[2] as string;
+        if (!SECRET_NAME.test(name) || NOT_SECRET_NAME.test(name)) return match;
+        if (!looksLikeSecretValue(value as string)) return match;
+      }
       count++;
       if (!rule.replace) return `[REDACTED:${rule.kind}]`;
       // Expand $1..$9 from the capture groups.

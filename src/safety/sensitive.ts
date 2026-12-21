@@ -14,10 +14,12 @@ const SENSITIVE_DIRS = new Set([
   ".config/gcloud",
 ]);
 
-const SAFE_ENV_TEMPLATES = /^\.env\.(example|sample|template|dist)$/i;
+const SAFE_ENV_TEMPLATES = /^\.(env|dev\.vars)\.(example|sample|template|dist)$/i;
 
 const SENSITIVE_FILES: RegExp[] = [
   /^\.env(\..+)?$/i, // .env, .env.local, .env.production ...
+  /^\.envrc$/i, // direnv
+  /^\.dev\.vars(\..+)?$/i, // Cloudflare Wrangler: .dev.vars, .dev.vars.staging ...
   /\.(pem|key|p12|pfx|jks|keystore|ppk|asc|gpg|kdbx)$/i,
   /^id_(rsa|dsa|ecdsa|ed25519)(\.pub)?$/i,
   /^credentials(\..+)?$/i,

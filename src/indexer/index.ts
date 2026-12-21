@@ -12,7 +12,8 @@ import { looksBinary, walkProject, type SkipCounts, type WalkedFile } from "./wa
 /** Bump when chunking or redaction changes, so old caches are rebuilt. */
 // 3: rebuilds caches written before 0.1.1, which added sections for Java, C/C++, C#,
 // Go, Kotlin, PHP and more.
-const CACHE_VERSION = 3;
+// 4: drops .envrc and .dev.vars from old caches and redacts unquoted secrets (0.1.4).
+const CACHE_VERSION = 4;
 /** Re-check the disk for changes at most this often. */
 const RESCAN_INTERVAL_MS = 5_000;
 

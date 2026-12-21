@@ -57,7 +57,7 @@ You only download the one file: you don't need Git, Node.js or Python. (Frugal i
 
 - **Read-only.** No tool writes, deletes or runs anything. Frugal never runs your project's code.
 - **Only the folders you choose.** Each project is locked to its own folder: every path is checked before and after links are resolved, so `..`, symlinks, junctions, network paths and alternate data streams can't reach outside it. Linked folders are never followed when looking for projects. It refuses a whole drive or your home folder.
-- **Secrets stay out.** `.env`, keys, certificates, `.git/`, `.ssh/`, credentials files and similar are never indexed or read. Known secret formats (API keys, tokens, private keys, passwords in URLs) are replaced with `[REDACTED]` before indexing and again before anything is returned.
+- **Secrets stay out.** `.env`, `.envrc`, `.dev.vars`, keys, certificates, `.git/`, `.ssh/`, credentials files and similar are never indexed or read. Known secret formats (API keys, tokens, private keys, passwords in URLs) and values assigned to secret-looking names (`API_KEY=…`, `db_password: …`) are replaced with `[REDACTED]` before indexing and again before anything is returned.
 - **Best effort.** Redaction can miss a secret written in plain prose. Frugal can't limit what other MCP servers you've installed can do.
 
 ## Privacy
